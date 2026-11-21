@@ -87,7 +87,7 @@ export default function QuizRunner({ questions, meta, submitMeta, mockNum, accou
 
   const [mode, setMode] = useState("exam"); // exam | practice
   // Question language (both | en | hi): starts from the site language.
-  const [lang, setLang] = useState(meta.uiLang || "both");
+  const [lang, setLang] = useState(meta.uiLang || "hi");
   const [marked, setMarked] = useState(() => new Set());
   const [visited, setVisited] = useState(() => new Set());
 
@@ -189,7 +189,7 @@ export default function QuizRunner({ questions, meta, submitMeta, mockNum, accou
         return;
       }
     } catch {}
-    setLang(meta.uiLang || "both");
+    setLang(meta.uiLang || "hi");
   }, [meta.uiLang]);
 
   // timer: runs once identified, until submitted (counts elapsed)
