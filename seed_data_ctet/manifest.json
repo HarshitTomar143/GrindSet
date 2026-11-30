@@ -1591,11 +1591,333 @@
       "rows": 1173,
       "gradable": 1171,
       "unique_questions": 1148
+    },
+    {
+      "folder": "economics",
+      "exam_id": "economics",
+      "paper": null,
+      "stream": null,
+      "file": "economics.json",
+      "files": [
+        {
+          "file": "Antarrashtriya_sansthayen_International_Institution.xlsx",
+          "rows": 172,
+          "gradable": 172,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Antarrashtriya_vyapar_ke_siddhant_Theory_of_International_Trade.xlsx",
+          "rows": 269,
+          "gradable": 265,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Arthik_samridhi_ke_siddhant.xlsx",
+          "rows": 486,
+          "gradable": 486,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Arthik_vikas_evam_samvriddhi.xlsx",
+          "rows": 368,
+          "gradable": 360,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Arthshastra_ki_paribhasha_and_prakriti.xlsx",
+          "rows": 79,
+          "gradable": 79,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Audhyogik_niti_Industrial_Policy (1).xlsx",
+          "rows": 93,
+          "gradable": 91,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Audhyogik_niti_Industrial_Policy.xlsx",
+          "rows": 93,
+          "gradable": 91,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": true,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Bajat_evam_Arthik_Samiksha_Budget_and_Economic_Survey (1).xlsx",
+          "rows": 263,
+          "gradable": 258,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Bajat_evam_Arthik_Samiksha_Budget_and_Economic_Survey.xlsx",
+          "rows": 263,
+          "gradable": 258,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": true,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Bhugtan_Santulan_Balance_of_Payment.xlsx",
+          "rows": 114,
+          "gradable": 114,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Garibi_evam_berojgari.xlsx",
+          "rows": 91,
+          "gradable": 91,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Jansankhya_and_Jansankhya_niti.xlsx",
+          "rows": 131,
+          "gradable": 130,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Kararopan_ke_Siddhant_Theory_of_Taxation.xlsx",
+          "rows": 313,
+          "gradable": 312,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Krishi_gramin_vikas_and_khadya_prabandhan.xlsx",
+          "rows": 179,
+          "gradable": 176,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Lok_vitt_ke_Siddhant.xlsx",
+          "rows": 55,
+          "gradable": 55,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Maang_vishleshan_Demand_Analysis.xlsx",
+          "rows": 193,
+          "gradable": 186,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Maudrik_Sansthayen_Monetary_Institution.xlsx",
+          "rows": 58,
+          "gradable": 57,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Maudrik_niti_Monetary_Policy.xlsx",
+          "rows": 253,
+          "gradable": 251,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Mudra_Sfiti_Money_Inflation.xlsx",
+          "rows": 150,
+          "gradable": 150,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Mudra_ka_mulya_and_maap.xlsx",
+          "rows": 126,
+          "gradable": 124,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Mudra_parimaan_siddhant_Quantity_theory_of_money.xlsx",
+          "rows": 143,
+          "gradable": 142,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Niji_evam_sarvajanik_vastuen_Private_and_Public_Goods.xlsx",
+          "rows": 31,
+          "gradable": 31,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Rashtriya_Aay_National_Income.xlsx",
+          "rows": 208,
+          "gradable": 207,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Rojgar_ke_Siddhant.xlsx",
+          "rows": 320,
+          "gradable": 318,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Sankhyaki_Arth_and_Mahatva.xlsx",
+          "rows": 318,
+          "gradable": 312,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Sarvajanik_Rin_Public_Debt.xlsx",
+          "rows": 69,
+          "gradable": 69,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Upbhokta_ke_vyavhar_ke_siddhant.xlsx",
+          "rows": 293,
+          "gradable": 292,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Utpadan_falan_tatha_utpadan_ke_niyam.xlsx",
+          "rows": 313,
+          "gradable": 312,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Videshi_Vinimay_Dare_Foreign_Exchange_Rate.xlsx",
+          "rows": 152,
+          "gradable": 152,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Vitaran_ke_Siddhant_Theory_of_Distribution.xlsx",
+          "rows": 216,
+          "gradable": 214,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Vividh_Miscellaneous.xlsx",
+          "rows": 123,
+          "gradable": 121,
+          "schemas": [
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        }
+      ],
+      "rows": 5935,
+      "gradable": 5876,
+      "unique_questions": 5647
     }
   ],
   "totals": {
-    "rows": 29089,
-    "gradable": 27724,
-    "files": 151
+    "rows": 35024,
+    "gradable": 33600,
+    "files": 182
   }
 }

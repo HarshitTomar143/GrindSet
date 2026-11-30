@@ -43,13 +43,17 @@ FOLDERS = [
     # Sanskrit for UP TGT/PGT: grammar, Mahabhashya, darshan, dharmashastra,
     # metre, linguistics, scripts, translation and pedagogy. One workbook each.
     ("sanskrit", "sanskrit", None, None),
+    # Economics for UP PGT: one workbook per chapter of the syllabus (micro,
+    # macro, money, international trade, public finance, growth, the Indian
+    # economy and statistics). Questions and options are bilingual inline.
+    ("economics", "economics", None, None),
 ]
 
 # Folders whose questions are not CTET papers: their Subject column already names
 # the topic (a literature chapter, a GS chapter), so canon_subject -- which maps
 # onto CTET's five paper subjects -- must not touch it. Left unmapped, a GS row
 # labelled "सामान्य विज्ञान" would be rewritten to "Mathematics & Science".
-RAW_SUBJECT_FOLDERS = {"hindi", "English", "gs", "sanskrit"}
+RAW_SUBJECT_FOLDERS = {"hindi", "English", "gs", "sanskrit", "economics"}
 
 # Sheets that hold commentary rather than questions.
 SKIP_SHEETS = {
@@ -75,6 +79,12 @@ DUPLICATE_FILES = {
     # instead because its question text carries the trailing instruction line
     # ("नीचे दिये गये कूट से...") that this one truncates.
     "UP_Samanya_Gyan_Questions.xlsx",
+    # Economics: two passes over each of two chapters, row-aligned with the
+    # same answer keys. The '(1)' exports are the later, proofread ones
+    # ("घाढा" -> "घाटा", "बी. के.आर.वी. राव" -> "वी. के.आर.वी. राव"), so
+    # these first passes are the ones set aside.
+    "Audhyogik_niti_Industrial_Policy.xlsx",
+    "Bajat_evam_Arthik_Samiksha_Budget_and_Economic_Survey.xlsx",
 }
 
 # Raw OCR dump: 504 of 606 rows have no usable options. Parsed and stored like
@@ -95,6 +105,29 @@ KNOWN_BAD = {
 # answer letter lands in 'Summary'. The columns stay in header order, so nudging
 # just the content indices along recovers every row.
 CONTENT_SHIFT = {"Vyakaran_Tadbhav_Tatsam_Sankar.xlsx": 1}
+
+# Folders whose dedup key also takes in the options. The economics booklets
+# reuse bare stems ("निम्न में से सही कथन है–", "भारतीय अर्थव्यवस्था है–") for
+# different questions, and print two questions on one passage whose first 200
+# characters match, so the stem alone would merge questions that differ. The
+# other folders keep the stem-only key so their questions do not move.
+OPTION_KEYED_FOLDERS = {"economics"}
+
+# The economics booklets reprint some five-option papers (UPPSC, UGC NET): the
+# extraction kept (a)-(d) in the option columns and appended "(e) ..." to the
+# end of the question. A question keyed to (e) cannot be graded either way; for
+# every other one (e) is a spare wrong option, so it is dropped rather than left
+# hanging off the question as a stray line.
+STRIP_OPTION_E_FOLDERS = {"economics"}
+TRAILING_OPTION_E = re.compile(r"\s*\(e\)\s[^\n]*$")
+
+
+def dedup_key(question, opts, folder):
+    norm = lambda s: re.sub(r"\s+", "", (s or "").lower())
+    key = norm(question)[:200]
+    if folder in OPTION_KEYED_FOLDERS:
+        key += "|" + "|".join(norm(opts[L])[:60] for L in LETTERS)
+    return key
 
 
 def slug(s):
@@ -380,10 +413,10 @@ def parse_sheet(ws, sheet_name, ctx):
     else:
         ans_i = find(m, "correct_answer", "correct answer", "answer / उत्तर",
                      "answer", "correct option")
-        text_i = find(m, "correct option text", "correct answer text")
+        text_i = find(m, "correct option text", "correct answer text", "answer text")
 
     exp_i = find(m, "explanation", "summary", "explanation_summary",
-                 "explanation / व्याख्या (हिन्दी)")
+                 "explanation / व्याख्या (हिन्दी)", "explanation / summary")
     exp_en_i = find(m, "explanation (english)")
     exp_hi_i = find(m, "व्याख्या (हिन्दी)", "explanation (hindi)")
 
@@ -416,7 +449,7 @@ def parse_sheet(ws, sheet_name, ctx):
         "version_note": find(m, "version_note"),
         "topic": find(m, "topic"),
         "sub_theme": find(m, "sub_theme"),
-        "source_exams": find(m, "source_exams", "source_exam"),
+        "source_exams": find(m, "source_exams", "source_exam", "exam / source"),
         "scan_note": find(m, "scan note"),
     }
 
@@ -429,6 +462,8 @@ def parse_sheet(ws, sheet_name, ctx):
         question = cell(row, q_i) or combine(q_en, q_hi)
         if not question:
             continue
+        if ctx["folder"] in STRIP_OPTION_E_FOLDERS:
+            question = TRAILING_OPTION_E.sub("", question) or question
 
         # options: one column per letter, a bilingual pair, or a single blob
         if blob_en_i is not None or blob_hi_i is not None:
@@ -499,7 +534,7 @@ def parse_sheet(ws, sheet_name, ctx):
             "is_gradable": skip is None,
             "skip_reason": skip,
             "is_duplicate_file": ctx["file"] in DUPLICATE_FILES,
-            "qkey": re.sub(r"\s+", "", question.lower())[:200],
+            "qkey": dedup_key(question, opts, ctx["folder"]),
         })
     return out
 

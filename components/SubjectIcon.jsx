@@ -46,6 +46,14 @@ const DRAWINGS = {
       <path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
     </>
   ),
+  // Axes with a rising trend line.
+  economics: (
+    <>
+      <path d="M4 4v16h16" />
+      <path d="m7.5 15 3.5-4 3 2.5 5-6" />
+      <path d="M15.5 7.5H19V11" />
+    </>
+  ),
   gs: (
     <>
       <path d="M9.5 18h5M10.5 21h3" />
