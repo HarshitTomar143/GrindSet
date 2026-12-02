@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import {
   findSection,
@@ -63,6 +64,23 @@ export default async function BankSection({ bank, sectionId }) {
     return g.nameHi ? null : g.syllabusPart;
   };
 
+  // A subject whose index splits its units into levels (Economics: TGT, then
+  // PGT) gets a heading over each level, and its units are numbered afresh
+  // under each one, as the index prints them.
+  const divisions = section.divisions || null;
+  const divisionTitle = (d) => (lang === "en" ? d.name : d.nameHi || d.name);
+  let prevDivision;
+  let unitNum = 0;
+  const units = (groups || []).map((g) => {
+    const division = divisions?.find((d) => d.id === g.division) || null;
+    const startsDivision = Boolean(division) && division.id !== prevDivision;
+    if (division?.id !== prevDivision) unitNum = 0;
+    prevDivision = division?.id;
+    unitNum += 1;
+    return { ...g, num: unitNum, division, startsDivision };
+  });
+  const UnitTitle = divisions ? "h3" : "h2";
+
   return (
     <div data-exam={bank.id}>
       <BackLink href={bank.base} label={bank.name} />
@@ -79,31 +97,43 @@ export default async function BankSection({ bank, sectionId }) {
       {groups && (
         <UnitNav
           label={intro}
-          units={groups.map((g) => ({
+          units={units.map((g) => ({
             id: g.id,
+            num: g.num,
             name: unitTitle(g),
             count: g.topics.length,
+            division: g.startsDivision ? divisionTitle(g.division) : null,
           }))}
         />
       )}
 
       {groups ? (
-        groups.map((g, gi) => {
+        units.map((g) => {
           const caption = unitCaption(g);
           return (
-            <section className="topic-group" key={g.id} id={`unit-${g.id}`}>
-              <header className="topic-group-head">
-                <span className="topic-group-num">{gi + 1}</span>
-                <div>
-                  <h2 className="topic-group-title">{unitTitle(g)}</h2>
-                  {caption && <div className="topic-group-sub">{caption}</div>}
-                </div>
-                <span className="topic-group-count">
-                  {groupCount(g.topics.length)}
-                </span>
-              </header>
-              <TopicGrid topics={cards(g.topics)} />
-            </section>
+            <Fragment key={g.id}>
+              {g.startsDivision && (
+                <h2 className="topic-division" id={`division-${g.division.id}`}>
+                  {divisionTitle(g.division)}
+                  {lang === "both" && g.division.nameHi && (
+                    <span className="topic-division-sub">{g.division.name}</span>
+                  )}
+                </h2>
+              )}
+              <section className="topic-group" id={`unit-${g.id}`}>
+                <header className="topic-group-head">
+                  <span className="topic-group-num">{g.num}</span>
+                  <div>
+                    <UnitTitle className="topic-group-title">{unitTitle(g)}</UnitTitle>
+                    {caption && <div className="topic-group-sub">{caption}</div>}
+                  </div>
+                  <span className="topic-group-count">
+                    {groupCount(g.topics.length)}
+                  </span>
+                </header>
+                <TopicGrid topics={cards(g.topics)} />
+              </section>
+            </Fragment>
           );
         })
       ) : (

@@ -122,6 +122,126 @@ STRIP_OPTION_E_FOLDERS = {"economics"}
 TRAILING_OPTION_E = re.compile(r"\s*\(e\)\s[^\n]*$")
 
 
+# The economics index (TGT level, then PGT level) lists some topics that are not
+# chapters of their own but sections inside one: the booklets print them part
+# way through a chapter as "[(i) फिलिप्स (Phillips Curve)]", "[(i) करों का
+# वर्गीकरण …]". Every row of such a workbook gets `part` = the index topic it
+# belongs to, so lib/banks.js can hand each topic its share of the workbook.
+#
+# file -> (part for the rest of the workbook, [(part, from_row, pattern, unless)])
+# A row goes to the first split that claims it:
+#   from_row  the booklet's own section, where it keeps to its topic: every
+#             row from the marker on belongs (until a later split's marker);
+#   pattern   names the topic in the question or the correct answer, and picks
+#             up the earlier PYQs on it — and is the whole test where the
+#             booklet's section wanders into the rest of the chapter;
+#   unless    a question (or its answer) that also matches this stays with the rest.
+_TAX_KINDS = (
+    r"प्रत्यक्ष|प्रगतिशील|प्रगामी|आनुपातिक(?!\s*वृद्धि)|प्रतिगामी|अधोगामी|GST|जी\.?\s?एस\.?\s?टी|जीएसटी"
+    r"|वस्तु(एँ|एं)? (एवं|और|तथा) सेवा|VAT|वैट|मूल्य[- ]?(संवर्धित|वर्धित|वर्धक)|मॉडवैट|माडवैट|माडवेट"
+    r"|यथामूल्य|मूल्यानुसार|ad valorem|विशिष्ट (कर|शुल्क|प्रशुल्क)|परिमाणपरक|उत्पाद(न)? (शुल्क|कर)"
+    r"|सीमा (शुल्क|कर)|निगम कर|सम्पत्ति कर|संपत्ति कर|सम्पदा कर|उपहार कर|उत्तराधिकार कर|व्यय कर"
+    r"|बिक्री ?कर|विक्रय कर|व्यापार कर|ट्रेड टैक्स|मनोरंजन कर|सेवा कर|न्यूनतम वैकल्पिक|टोबिन|Tobin"
+    r"|कार्बन कर|वस्तु कर|पण्यावर्त|चुंगी|भूमि ?कर|भू-राजस्व|भूमि राजस्व|स्टाम्प शुल्क|उपकर"
+    r"|Direct|Indirect|Progressive|Regressive|Proportional|Degressive"
+)
+_TAX_THEORY = (
+    r"सिद्धान्त|सिद्धांत|त्याग|करापात|कराघात|विवर्त|स्थानांतर|स्थानान्तर|अग्र[-–]?(स्थानांतरित|अंतरित)"
+    r"|अग्रगामी|करदेय|देय क्षमता|भुगतान करने की क्षमता|समता|लैफर|Laffer|उत्प्लावक|buoyancy|लोच"
+    r"|मसग्रेव|Musgrave|canon|incidence|shifting|sacrifice|principle"
+)
+_AVERAGES = (
+    r"माध्यिका|मध्यिका|मध्यका|बहुलक|भूयिष्ठक|केन्द्रीय प्रवृत्ति|केंद्रीय प्रवृत्ति|Central Tendency"
+    r"|(समान्तर|समांतर|समानांतर|गणितीय|अंकगणितीय|गुणोत्तर|ज्यामितीय|ज्यामित्तीय|गुणात्मक|हरात्मक"
+    r"|द्विघाती|भारित) माध्य|Median|\bMode\b|Harmonic|Geometric Mean|Arithmetic|चतुर्थक(?! विचलन)"
+    r"|Quartile|दशमक|शतमक|स्थिति (सम्बन्धी|संबंधी)|औसत (गति|वर्षा|आकार)|वास्तविक औसत|सांख्यिकी(य)? औसत"
+)
+_NOT_AVERAGES = (
+    r"प्रसरण|अपकिरण|विषमता|वैषम्य|पॉयसन|पाइसन|पायसन|द्विपद|प्रसामान्य|सामान्य बंटन|सूचकांक|परीक्षण"
+    r"|जांच|जाँच|त्रुटि|प्रतिदर्श|विश्वास्यता|मूमेन्ट|मानक विचलन|प्रमाप विचलन|चतुर्थक विचलन|लॉरेंज"
+    r"|लारेन्ज|काल श्रेणी|उपनति|गतिमान औसत|चल माध्य|Poisson|Binomial|Variance|Skew"
+    r"|Standard Deviation|Standard Error"
+)
+ECONOMICS_PARTS = {
+    "Mudra_Sfiti_Money_Inflation.xlsx": ("मुद्रा स्फीति", [
+        ("फिलिप्स वक्र", None,
+         r"फिलिप्स|फ़िलिप्स|फिलिप वक्र|Phillips|प्राकृतिक दर|natural rate|NAIRU|एन ए आई आर यू"
+         r"|(स्फीति|मुद्रा प्रसार).{0,40}बेरोजगारी.{0,40}(अदला-बदली|trade-off|ट्रेड|प्रतिस्थापन)", None),
+    ]),
+    "Maudrik_niti_Monetary_Policy.xlsx": ("मौद्रिक नीति", [
+        ("केन्द्रीय एवं वाणिज्यिक बैंक", 136,
+         r"बेसल|बेसेल|Basel|नरसिंहम|नरसिम्हम|Narasimham|साख (सृजन|निर्माण)|साख का सृजन|साख-सृजन"
+         r"|Credit Creation|राष्ट्रीयकरण|nationali|व्यापारिक बैंक|व्यावसायिक बैंक",
+         # Monetary-policy PYQs whose answer happens to be about banks.
+         r"साख नि(य|यन्)त्रण|साख नियंत्रण|तरलता अनुपात|खुले बाजार"),
+    ]),
+    "Antarrashtriya_vyapar_ke_siddhant_Theory_of_International_Trade.xlsx": (
+        "अन्तर्राष्ट्रीय व्यापार के सिद्धांत", [
+            ("व्यापार की शर्तें", None,
+             r"व्यापार की शर्त|व्यापार की अंतर्राष्ट्रीय शर्त|व्यापार शर्त|व्यापार[-–]शर्त"
+             r"|व्यापार की (आय|एकल|शुद्ध|सकल)|Terms of Trade|प्रेबिश|प्रेबिस|प्रेविस|Prebisch"
+             r"|प्रस्ताव वक्र|ऑफर वक्र|Offer Curve|आय शर्त|पारस्परिक मा(ँ|ं)ग|Reciprocal Demand", None),
+        ]),
+    "Videshi_Vinimay_Dare_Foreign_Exchange_Rate.xlsx": ("विदेशी विनिमय दरें", [
+        ("अवमूल्यन", None,
+         r"अवमूल्यन|Devaluation|devalu|मार्शल[- ,]*लर्नर|Marshall[- ]*Lerner|J[- ]?वक्र|जे वक्र"
+         r"|J[- ]?curve|अधिमूल्य|मूल्य ?ह्रास", None),
+    ]),
+    "Arthik_vikas_evam_samvriddhi.xlsx": ("आर्थिक विकास एवं संवृद्धि", [
+        ("पंचवर्षीय योजनाएँ", 240,
+         r"पंचवर्षीय|पञ्चवर्षीय|योजना आयोग|Planning Commission|Five[- ]Year Plan|नीति आयोग|NITI Aayog"
+         r"|योजना अवकाश|Plan Holiday|अनवरत योजना|Rolling Plan|वार्षिक योजना"
+         r"|(पहली|प्रथम|दूसरी|द्वितीय|तीसरी|तृतीय|चौथी|पाँचवीं|पांचवीं|छठी|सातवीं|आठवीं|नौवीं|नवीं"
+         r"|दसवीं|ग्यारहवीं|बारहवीं) (पंचवर्षीय )?योजना", None),
+    ]),
+    "Audhyogik_niti_Industrial_Policy (1).xlsx": ("औद्योगिक नीति", [
+        ("सूक्ष्म, लघु एवं मध्यम उद्योग", None,
+         r"सूक्ष्म|लघु|कुटीर|MSME|एम\.?एस\.?एम\.?ई|Small Scale|ग्रामोद्योग|खादी|हथकरघा|आबिद हुसैन", None),
+    ]),
+    "Kararopan_ke_Siddhant_Theory_of_Taxation.xlsx": ("करारोपण के सिद्धांत", [
+        ("करों का वर्गीकरण", None, _TAX_KINDS, _TAX_THEORY),
+    ]),
+    "Sarvajanik_Rin_Public_Debt.xlsx": ("सार्वजनिक ऋण", [
+        ("वित्त आयोग", 30, r"वित्त आयोग|वित्त अयोग|Finance Commission", None),
+    ]),
+    "Jansankhya_and_Jansankhya_niti.xlsx": ("जनसंख्या एवं जनसंख्या नीति", [
+        ("जनसंख्या के सिद्धांत", None,
+         r"माल्थस|Malthus|संक्रमण|Transition|अनुकूलतम|इष्टतम|आदर्श जनसंख्या|Optimum|सिद्धान्त|सिद्धांत"
+         r"|Theory|डाल्टन|डॉल्टन|कुसमायोजन|प्रकृति की दावत|लॉजिस्टिक|logistic", None),
+    ]),
+    "Sankhyaki_Arth_and_Mahatva.xlsx": ("सांख्यिकी: अर्थ एवं महत्व", [
+        ("सह सम्बन्ध", None,
+         r"सहसम्बन्ध|सह-सम्बन्ध|सह सम्बन्ध|सहसंबंध|सह-संबंध|सह संबंध|सह-सम्बंध|सहसम्बंध|Correlation"
+         r"|Corelation|प्रतीपगमन|प्रतिगमन|समाश्रय|प्रतिश्रयण|Regression|स्पीयरमैन|Spearman"
+         r"|कोटि (अन्तर|अंतर|सह)|6Σ|निर्धारण गुणांक|determination|b[̂]?xy|b[̂]?yx|rxy", None),
+        ("केन्द्रीय प्रवृत्ति की मापें", None, _AVERAGES, _NOT_AVERAGES),
+    ]),
+}
+ECONOMICS_PARTS = {
+    f: (rest, [(p, start, re.compile(pat, re.I), unless and re.compile(unless, re.I))
+               for p, start, pat, unless in splits])
+    for f, (rest, splits) in ECONOMICS_PARTS.items()
+}
+
+
+def index_part(row):
+    """The economics index topic a row of a split workbook belongs to, else None."""
+    entry = ECONOMICS_PARTS.get(row["source_file"])
+    if not entry:
+        return None
+    rest, splits = entry
+    n = row["source_row"]
+    answer = row["option_" + row["correct"].lower()] if row["correct"] else None
+    text = row["question"] + " " + (answer or "")
+    for i, (part, start, pattern, unless) in enumerate(splits):
+        later = [s for _, s, _, _ in splits[i + 1:] if s]
+        if start and n >= start and not any(n >= s > start for s in later):
+            return part
+        if pattern.search(text) and not (unless and unless.search(text)):
+            return part
+    return rest
+
+
 def dedup_key(question, opts, folder):
     norm = lambda s: re.sub(r"\s+", "", (s or "").lower())
     key = norm(question)[:200]
@@ -561,6 +681,10 @@ def process_file(path, folder, exam_id, paper, stream):
         except Exception as e:
             print(f"    !! {name} / {sheet_name}: {e}", file=sys.stderr)
     wb.close()
+    for r in rows:
+        part = index_part(r)
+        if part:
+            r["part"] = part
     return rows
 
 
