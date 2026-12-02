@@ -242,6 +242,57 @@ def index_part(row):
     return rest
 
 
+# The booklets open a sub-section by printing its heading inside the first
+# question: "[(ii) ब्याज के सिद्धांत (Theory of Interest)] According to …".
+# index_part() has already placed the row (by row number), so the heading comes
+# off the text a student sees (a reviewer flagged it in mock 1 Q77, mock 3 Q83).
+SECTION_HEADING = re.compile(r"^\s*\[\s*\((?:i{1,3}|iv|v)\)[^\]\n]*\]\s*")
+
+# Some questions still carry the source paper's instruction to candidates —
+# "[निर्देश-भाग-I में चार प्रश्न … OMR उत्तर-पत्रक …]" (mock 1 Q74). Only a
+# one-line bracket comes off: where the bracket runs on to hold a passage the
+# question needs ("[निर्देश : निम्नलिखित परिच्छेद को पढ़िए …"), it stays.
+EXAM_INSTRUCTION = re.compile(r"^\s*\[\s*(?:निर्देश|Directions?)[^\]\n]*\]\s*", re.I)
+
+# Corrections from the full-mock review rounds, by workbook and Excel row:
+# (field, wrong text, right text). Applied after the dedup key is taken, so a
+# fix never moves a question; one whose wrong text is gone stops the build, so
+# a re-exported workbook cannot silently drop it.
+ECONOMICS_FIXES = {
+    # Mock 1 Q36: "Sigmal effect" in List-II.
+    ("Arthik_samridhi_ke_siddhant.xlsx", 5): [
+        ("question", "Sigmal effect", "Sigma effect"),
+    ],
+    # Mock 3 Q83: the heading (above) and "Desire o hoard".
+    ("Vitaran_ke_Siddhant_Theory_of_Distribution.xlsx", 129): [
+        ("option_b", "Desire o hoard", "Desire to hoard"),
+    ],
+    # Typos seen while checking that review: mock 5 Q36 "नियात", Q77 "जायगा".
+    ("Bhugtan_Santulan_Balance_of_Payment.xlsx", 39): [
+        ("option_a", "नियात", "निर्यात"),
+        ("correct_text", "नियात", "निर्यात"),
+    ],
+    ("Vitaran_ke_Siddhant_Theory_of_Distribution.xlsx", 60): [
+        ("option_c", "जायगा", "जाएगा"),
+    ],
+    # The one sub-section heading printed without its brackets.
+    ("Sarvajanik_Rin_Public_Debt.xlsx", 30): [
+        ("question", "(i) वित्त आयोग (Finance Commission)\n", ""),
+    ],
+}
+
+
+def tidy_economics(row):
+    """Headings and instructions off the question, then the reviewers' corrections."""
+    for strip in (SECTION_HEADING, EXAM_INSTRUCTION):
+        row["question"] = strip.sub("", row["question"]) or row["question"]
+    for field, wrong, right in ECONOMICS_FIXES.get((row["source_file"], row["source_row"]), []):
+        if wrong not in (row[field] or ""):
+            sys.exit(f"ECONOMICS_FIXES no longer applies: {row['source_file']} row "
+                     f"{row['source_row']} {field} has no {wrong!r}")
+        row[field] = row[field].replace(wrong, right)
+
+
 def dedup_key(question, opts, folder):
     norm = lambda s: re.sub(r"\s+", "", (s or "").lower())
     key = norm(question)[:200]
@@ -685,6 +736,8 @@ def process_file(path, folder, exam_id, paper, stream):
         part = index_part(r)
         if part:
             r["part"] = part
+        if folder == "economics":
+            tidy_economics(r)
     return rows
 
 
