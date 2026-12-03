@@ -38,7 +38,9 @@ FOLDERS = [
     # Same again for the TGT/PGT English literature and language PYQs.
     ("English", "english-literature", None, None),
     # General Studies: the UP-focused GS question banks (history, geography,
-    # polity, economy, science, environment, ICT). One workbook per subject.
+    # polity, economy, science, environment, ICT). One workbook per subject,
+    # each with a Chapter column (see GS_PARTS). The December 2026 re-extraction
+    # replaced the earlier, font-garbled set wholesale.
     ("gs", "general-studies", None, None),
     # Sanskrit for UP TGT/PGT: grammar, Mahabhashya, darshan, dharmashastra,
     # metre, linguistics, scripts, translation and pedagogy. One workbook each.
@@ -74,11 +76,6 @@ DUPLICATE_FILES = {
     "Comprehension_Questions (1).xlsx",
     "Synonyms_Extracted.xlsx",
     "Fill_in_the_Blanks_Questions - Copy.xlsx",
-    # GS: the older of two passes over the same 205 UP-GK questions. Both are
-    # row-aligned with identical options and answers; the '(1)' export is kept
-    # instead because its question text carries the trailing instruction line
-    # ("नीचे दिये गये कूट से...") that this one truncates.
-    "UP_Samanya_Gyan_Questions.xlsx",
     # Economics: two passes over each of two chapters, row-aligned with the
     # same answer keys. The '(1)' exports are the later, proofread ones
     # ("घाढा" -> "घाटा", "बी. के.आर.वी. राव" -> "वी. के.आर.वी. राव"), so
@@ -91,13 +88,6 @@ DUPLICATE_FILES = {
 # everything else, but every row lands with is_gradable = false.
 KNOWN_BAD = {
     "Hindi_Sahitya_Adhunik_Kal_OCR_draft.xlsx",
-    # GS: both suffer the same Devanagari matra reordering in the source PDF's
-    # text layer. The environment booklet's extraction dropped the question and
-    # option text entirely rather than store the garbled form, so all 562 of its
-    # rows carry answers only and none survive parsing; the science booklet kept
-    # the garbled text, so its rows parse and grade but read badly.
-    "Environment_Ecology_Questions.xlsx",
-    "Samanya_Vighyan_Questions.xlsx",
 }
 
 # One export wrote its data rows one column right of the header from 'Question'
@@ -109,9 +99,11 @@ CONTENT_SHIFT = {"Vyakaran_Tadbhav_Tatsam_Sankar.xlsx": 1}
 # Folders whose dedup key also takes in the options. The economics booklets
 # reuse bare stems ("निम्न में से सही कथन है–", "भारतीय अर्थव्यवस्था है–") for
 # different questions, and print two questions on one passage whose first 200
-# characters match, so the stem alone would merge questions that differ. The
-# other folders keep the stem-only key so their questions do not move.
-OPTION_KEYED_FOLDERS = {"economics"}
+# characters match, so the stem alone would merge questions that differ. GS
+# has the same problem ("निम्नलिखित में से कौन-सा युग्म सुमेलित नहीं है?" with
+# the pairs in the options) and was rebuilt from scratch, so it is keyed the
+# same way. The other folders keep the stem-only key so their questions do not move.
+OPTION_KEYED_FOLDERS = {"economics", "gs"}
 
 # The economics booklets reprint some five-option papers (UPPSC, UGC NET): the
 # extraction kept (a)-(d) in the option columns and appended "(e) ..." to the
@@ -240,6 +232,298 @@ def index_part(row):
         if pattern.search(text) and not (unless and unless.search(text)):
             return part
     return rest
+
+
+# Three GS booklets cover more than one syllabus topic, and their Chapter
+# column says which: every row of such a workbook gets `part` = the syllabus
+# topic its chapter belongs to (lib/banks.js names that part), while the raw
+# chapter stays in subject_name. The chapter headings are breadcrumbs as the
+# extraction printed them ("भारत का भूगोल (INDIAN GEOGRAPHY) › सामान्य परिचय …",
+# "… - Continued"), so they are matched by pattern, first match wins; anything
+# unmatched takes the workbook's default part. A workbook listed with no
+# patterns goes whole into a part it shares with a chapter of another booklet.
+#
+# file -> (default part, [(part, chapter pattern)])
+GS_PARTS = {
+    "UPPSC_Indian_Geography_MCQs.xlsx": ("भौतिक भूगोल", [
+        ("वन्यजीव अभयारण्य एवं राष्ट्रीय उद्यान", r"राष्ट्रीय उद्यान"),
+        ("जनसंख्या एवं जनजातियाँ", r"जनजाति"),
+        ("प्रमुख अनुसंधान संस्थान", r"अनुसंधान"),
+        ("आर्थिक भूगोल",
+         r"सिंचाई|परियोजना|ऊर्जा संसाधन|खनिज|कोयला|लौह अयस्क|बॉक्साइट|अभ्रक|सीसा|मैंगनीज"
+         r"|परिवहन|बंदरगाह|हवाई अड्डे|तेल शोधन|परमाणु संयंत्र|अंतरिक्ष केन्द्र|ताप विद्युत|उद्योग"),
+        # The booklet's long loose run of mixed questions.
+        ("भूगोल — विविध", r"^सामान्य ज्ञान"),
+    ]),
+    "Samanya_Vigyan_Prodyogiki_MCQs.xlsx": ("भौतिक विज्ञान", [
+        # The booklet's computer chapter belongs to syllabus unit 8.
+        ("कम्प्यूटर एवं सूचना प्रौद्योगिकी", r"कंप्यूटर|कम्प्यूटर"),
+        ("अंतरिक्ष, रक्षा एवं जैव प्रौद्योगिकी", r"अंतरिक्ष|रक्षा|जैव प्रौद्योगिकी|जैव-प्रौद्योगिकी"),
+        ("रसायन विज्ञान",
+         r"रसायन|अम्ल|परमाणु संरचना|धातु|अपमार्जक|उर्वरक|पेट्रोलियम|ईंधन|रेडियो सक्रियता"),
+        ("जीव विज्ञान",
+         r"जीव विज्ञान|कोशिका|जैव विकास|वर्गिकी|प्राणी|मानव|अंत:स्रावी|हार्मोन|रक्त|उत्सर्जन"
+         r"|श्वसन|तंत्रिका|कंकाल|जनन|विटामिन|रोग|पादप|आर्थिक महत्व के जीव"),
+    ]),
+    "UPPSC_Environment_Ecology_MCQs.xlsx": ("पर्यावरण — विविध", [
+        ("वन्यजीव अभयारण्य एवं राष्ट्रीय उद्यान", r"राष्ट्रीय उद्यान|अभयारण्य"),
+        ("पारिस्थितिकी एवं जैव विविधता", r"एक परिचय|पारिस्थितिकी|जैव विविधता"),
+        ("प्रदूषण एवं संसाधन संरक्षण", r"प्रदूषण|ऊर्जा संसाधन|जल संरक्षण"),
+        ("जलवायु परिवर्तन, सम्मेलन एवं संधियाँ",
+         r"जलवायु|ओजोन|सम्मेलन|प्रोटोकॉल|आंदोलन|संगठन"),
+    ]),
+    # Joins the science booklet's computer chapter (syllabus unit 8).
+    "Computer_Internet_Terminology_MCQs.xlsx": ("कम्प्यूटर एवं सूचना प्रौद्योगिकी", []),
+    # Joins the geography booklet's tribes chapter. Its PDF prints no answer
+    # key, so none of its rows grade yet.
+    "Bhartiya_Jansankhya_Questions.xlsx": ("जनसंख्या एवं जनजातियाँ", []),
+}
+GS_PARTS = {
+    f: (rest, [(p, re.compile(pat)) for p, pat in splits])
+    for f, (rest, splits) in GS_PARTS.items()
+}
+
+
+def gs_part(row):
+    """The GS syllabus topic a row of a split workbook belongs to, else None."""
+    entry = GS_PARTS.get(row["source_file"])
+    if not entry:
+        return None
+    rest, splits = entry
+    chapter = row["subject_name"] or ""
+    for part, pattern in splits:
+        if pattern.search(chapter):
+            return part
+    return rest
+
+
+# The Ancient History booklet's extraction put a short topic title on its own
+# line above most questions ("भीमबेटका गुफा की खोज\nनिम्नलिखित में से किस …
+# 'भीमबेटका गुफा' को देखा …"). Where the question underneath repeats the title
+# the title comes off; where it carries context the question leaves out
+# ("पूर्व पाषाण काल के मानव के बारे में सही तथ्य\nनिम्नलिखित में से कौन-सा
+# तथ्य सही है?") it stays as the question's opening line. A title over a match
+# list ("गुप्त शासक और उनकी रानियाँ\nसूची-I …") is the only prompt, so it stays.
+GS_TITLED_FILES = {"Ancient_History_MCQs.xlsx"}
+# A first line that ends like an instruction ("… व्यवस्थित कीजिए-") leads into
+# the question's own list; one that ends in "?" may still be a title repeated
+# word for word underneath.
+INSTRUCTION_END = re.compile(r"[:।\-—–]\s*$|(करें|कीजिए|कीजिये|चुनिए)\s*$")
+SENTENCE_END = re.compile(r"[?:।\-—–]\s*$|(करें|कीजिए|कीजिये|चुनिए)\s*$")
+LIST_START = re.compile(
+    r"^\s*(सूची|कूट|स्थल\s*[-–]|\(?\d+[\.\)]|\(?[A-Da-d][\.\)]|\(?[ivx]+\))")
+STATEMENT_START = re.compile(r"^\s*(अभि)?कथन|^\s*कारण")
+# The same booklet's Jain and Buddhism chapters kept the PDF's line wraps, so a
+# sentence breaks off mid-way ("… जैन संघ के प्रमुख बनने का\nवर्णन है?"). A
+# line that long with no closing punctuation is joined to the next.
+WRAP_MIN = 60
+# OCR read the Roman numeral II as "11": "सूची-11", "सूची 11".
+LIST_TWO = re.compile(r"सूची([\s\-–]*)11\b")
+# The code instruction run onto the last item of a list ("4. स्वामी विवेकानन्द
+# नीचे दिये गये कूट में से …") goes back onto a line of its own — unless the
+# item line is itself the sentence that leads into it ("… व्यवस्थित कीजिए और
+# नीचे दिए गए कूट से …").
+GLUED_INSTRUCTION = re.compile(
+    r"^([ \t]*(?:\(?\d+[\.\)]|\(?[A-D][\.\)]|\(?[IVX]+[\.\)])[^\n]*?\S)(?<!और)(?<!तथा)(?<!एवं)"
+    r"[ \t]+(नीचे[ \t]+दि[एय]े?[ \t]+ग[एय]े?[^\n]*)$", re.M)
+# The exam year printed above an explanation, split off from its source line.
+STRAY_YEAR = re.compile(r"^\s*(?:19|20)\d{2}\s*\n")
+# Words the OCR mangled the same way wherever they occur.
+GS_WORDS = [
+    ("सिन्धिग", "स्निफिंग"), ("सूर्पिग", "स्पूफिंग"), ("बैकडोस", "बैकडोर"),
+    ("ममतल्य", "समतुल्य"), ("क्रियावेसी", "फ्रीक्वेंसी"), ("आइडेटिकेशन", "आइडेंटिफिकेशन"),
+    ("रिमेट", "रिमोट"), ("बायरलेस", "वायरलेस"), ("सीधी वृद्धि", "सीधी दृष्टि"),
+    ("स्काई डाइव", "स्काई ड्राइव"), ("विकासित", "विकसित"),
+]
+# "… निम्नलिखित में से कौन से\nकथन सत्य हैं?" — a wrapped stem.
+WRAPPED_WHICH = re.compile(r"(कौन[- ]?(?:सा|से|सी)(?:/(?:से|सी))?)[ \t]*\n[ \t]*(कथन)")
+# A table row printed with Markdown's outer bars: "| A. कटक | 1. गोदावरी |".
+TABLE_ROW = re.compile(r"^[ \t]*\|[ \t]*(.*?)[ \t]*\|[ \t]*$", re.M)
+LIST_ITEM_LETTER = re.compile(r"^\(?[A-D][\.\)]")
+LIST_ITEM_OTHER = re.compile(r"^\(?(\d+|[ivx]+|[IVX]+)[\.\)]")
+# A column heading ("सूची-II (महत्वपूर्ण योगदान/कार्य)"), not the instruction
+# line that also opens with सूची ("सूची-1 को सूची-II से सुमेलित कीजिए …").
+LIST_HEADER = re.compile(r"^सूची(?!.*(सुमेल|मिला|कीजि|चुनि))")
+
+
+def regroup_lists(question):
+    """A match list printed row by row ("A. डलहौजी\n1. स्थायी बन्दोबस्त\nB. …")
+    back into its two columns: List-I's items under its heading, then List-II's,
+    as the rest of the bank prints them. Anything else is left alone."""
+    lines = question.split("\n")
+    kinds = []
+    for line in lines:
+        t = line.strip()
+        kinds.append("H" if LIST_HEADER.match(t) else "L" if LIST_ITEM_LETTER.match(t)
+                     else "N" if LIST_ITEM_OTHER.match(t) else ".")
+    items = [i for i, k in enumerate(kinds) if k in "LN"]
+    if len(items) < 6:
+        return question
+    lo, hi = items[0], items[-1]
+    while lo > 0 and kinds[lo - 1] == "H":
+        lo -= 1
+    region = kinds[lo:hi + 1]
+    seq = "".join(k for k in region if k in "LN")
+    if "." in region or seq.count("LN") + seq.count("NL") < 5:
+        return question
+    headers = []
+    for i in range(lo, hi + 1):
+        if kinds[i] == "H" and lines[i].strip() not in headers:
+            headers.append(lines[i].strip())
+    if len(headers) not in (0, 2):
+        return question
+    first = region[next(j for j, k in enumerate(region) if k in "LN")]
+    second = "N" if first == "L" else "L"
+    col = lambda k: [lines[i] for i in range(lo, hi + 1) if kinds[i] == k]
+    block = (headers[:1] + col(first) + headers[1:] + col(second))
+    return "\n".join(lines[:lo] + block + lines[hi + 1:])
+
+
+def strip_title(question):
+    lines = question.split("\n")
+    if len(lines) < 2:
+        return question
+    title, rest = lines[0].strip(), "\n".join(lines[1:])
+    if len(title) > 64 or INSTRUCTION_END.search(title) or LIST_START.match(lines[1]):
+        return question
+    # A title word is repeated if the question has it, give or take an ending
+    # ("कलाकृतियाँ" / "कलाकृतियों").
+    words = [w for w in re.findall(r"[\u0900-\u097F\w]+", title) if len(w) > 2]
+    repeated = [w for w in words if w[:max(3, len(w) - 2)] in rest]
+    if words and len(repeated) / len(words) >= 0.6:
+        return rest.strip()
+    return question
+
+
+def unwrap(question):
+    lines = question.split("\n")
+    out = [lines[0]]
+    for line in lines[1:]:
+        prev = out[-1].rstrip()
+        if (len(prev) >= WRAP_MIN and not SENTENCE_END.search(prev)
+                and line.strip() and not LIST_START.match(line)
+                and not STATEMENT_START.match(line)):
+            out[-1] = prev + " " + line.strip()
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+# Rows of the GS booklets that cannot be asked as printed, by workbook and
+# Excel row, with the reason (stored as skip_reason; is_gradable goes false).
+GS_BROKEN = {
+    # "सही कालानुक्रम\nकूट:" — the events to put in order were lost.
+    ("Ancient_History_MCQs.xlsx", 467): "events to order lost in extraction",
+    # The stem came out garbled ("शैक्षिक/शिक्षित पुस्तक का नाम …") and the
+    # title above it names the answer.
+    ("Ancient_History_MCQs.xlsx", 436): "question text garbled",
+    # List-II prints "आउटपुट डिवाइस" and "इनपुट डिवाइस" twice each, and the
+    # explanation itself concludes that no option is right.
+    ("ICT_Educational_Technology_MCQs.xlsx", 95): "no option is correct",
+    # "सबसे तीव्र से सबसे तीहरा" (fastest to slowest), keyed slowest first — a
+    # garbled copy of ICT row 4, which asks slowest to fastest.
+    ("Computer_Internet_Terminology_MCQs.xlsx", 116): "stem contradicts its key",
+    ("ICT_Educational_Technology_MCQs.xlsx", 127): "stem contradicts its key",
+    # Trans fats: three of the four statements are true.
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 781): "more than one option is correct",
+    # "प्राकृतिक रेशम का एक स्रोत" with four elements as options: the stem lost
+    # what it was asking.
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 451): "question text garbled",
+    # The terminology booklet's copy of ICT row 95 (no option is correct).
+    ("Computer_Internet_Terminology_MCQs.xlsx", 84): "no option is correct",
+}
+
+# Corrections to GS rows, by workbook and Excel row: (field, wrong, right).
+# Applied after the dedup key is taken; one whose wrong text is gone stops the
+# build, so a re-exported workbook cannot silently drop it.
+GS_FIXES = {
+    # The three words to slot in lost their numbers, which the options use.
+    ("Computer_Internet_Terminology_MCQs.xlsx", 55): [
+        ("question", "पूरा करें: मानकों\nतरंगों\nउपकरणों\n",
+         "पूरा करें:\n1. मानकों\n2. तरंगों\n3. उपकरणों\n"),
+    ],
+    # Keyed (a) 3,1,2,4, but the explanation's own dates give राममोहन राय
+    # (1772), देवेन्द्रनाथ टैगोर (1817), केशवचन्द्र सेन (1838), विवेकानन्द
+    # (1863): option (b) 3,2,1,4.
+    ("Adhunik_Bharat_Ka_Itihas_Question_Bank.xlsx", 175): [
+        ("correct", "A", "B"),
+        ("correct_text", "3, 1, 2, 4", "3, 2, 1, 4"),
+    ],
+    # PMJJBY's premium was raised from ₹330 to ₹436 a year from 1 June 2022;
+    # the options already carry the new figure.
+    ("Indian_Economy_MCQs.xlsx", 382): [
+        ("correct", "C", "D"),
+        ("correct_text", "₹330", "₹436"),
+        ("explanation", "वार्षिक प्रीमियम राशि ₹330 है।",
+         "वार्षिक प्रीमियम राशि 1 जून, 2022 से ₹436 है (इससे पहले ₹330 थी)।"),
+    ],
+    # The UPSC question is about the Cabinet (मंत्रिमण्डल), as the explanation
+    # says; OCR printed विधानमण्डल in three options.
+    ("Indian_Polity_MCQs.xlsx", 299): [
+        ("option_b", "विधानमण्डल का प्रावधान", "मंत्रिमण्डल का प्रावधान"),
+        ("option_c", "विधानमण्डल की सदस्यता", "मंत्रिमण्डल की सदस्यता"),
+        ("option_d", "विधानमण्डल का लोकप्रिय", "मंत्रिमण्डल को लोकप्रिय"),
+        ("correct_text", "विधानमण्डल", "मंत्रिमण्डल"),
+    ],
+    ("Indian_Polity_MCQs.xlsx", 966): [
+        ("option_d", "जान और बुद्धि", "ज्ञान और बुद्धि"),
+    ],
+    # The question says March 2016; the explanation misprints the year.
+    ("UPPSC_Environment_Ecology_MCQs.xlsx", 121): [
+        ("explanation", "मार्च, 2025", "मार्च, 2016"),
+    ],
+    # The assertion lost its label and option (a) its first half.
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 450): [
+        ("question", "कहा गया है। खुले में", "कहा गया है।\nअभिकथन (A) : खुले में"),
+        ("option_a", "की सही व्याख्या करता है",
+         "(A) और (R) दोनों सत्य हैं और (R), (A) की सही व्याख्या करता है"),
+    ],
+    # "गेहूं, गेहूं में …": the rust disease (गेरुई) read as the crop.
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 957): [
+        ("option_a", "गेहूं, गेहूं में", "गेरुई, गेहूं में"),
+    ],
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 1102): [
+        ("question", "साइबर' आक्रमण", "'साइबर' आक्रमण"),
+    ],
+    # A title that names the answer (अशोक).
+    ("Ancient_History_MCQs.xlsx", 219): [
+        ("question", "अशोक के साम्राज्य में सम्मिलित\n", ""),
+    ],
+    # The fourth option is the extractor's note that the PDF cut it off.
+    ("Ancient_History_MCQs.xlsx", 137): [
+        ("option_d", "(PDF में अपूर्ण)", ""),
+    ],
+    # The figure is only the two pins hanging apart; the question stands without it.
+    ("Samanya_Vigyan_Prodyogiki_MCQs.xlsx", 201): [
+        ("question", "\n(चित्र)", ""),
+    ],
+}
+
+
+def tidy_gs(row):
+    """Booklet artefacts off the question, then the corrections."""
+    q = row["question"]
+    if row["source_file"] in GS_TITLED_FILES:
+        q = unwrap(strip_title(q))
+    q = LIST_TWO.sub(r"सूची\1II", q)
+    q = GLUED_INSTRUCTION.sub(r"\1\n\2", q)
+    q = WRAPPED_WHICH.sub(r"\1 \2", q)
+    q = TABLE_ROW.sub(r"\1", q)
+    row["question"] = regroup_lists(q)
+    if row["explanation"]:
+        row["explanation"] = STRAY_YEAR.sub("", row["explanation"])
+    for field in ("question", "option_a", "option_b", "option_c", "option_d", "explanation"):
+        for wrong, right in GS_WORDS:
+            if row[field] and wrong in row[field]:
+                row[field] = row[field].replace(wrong, right)
+    for field, wrong, right in GS_FIXES.get((row["source_file"], row["source_row"]), []):
+        if wrong not in (row[field] or ""):
+            sys.exit(f"GS_FIXES no longer applies: {row['source_file']} row "
+                     f"{row['source_row']} {field} has no {wrong!r}")
+        row[field] = row[field].replace(wrong, right) or None
+    broken = GS_BROKEN.get((row["source_file"], row["source_row"]))
+    if broken and row["is_gradable"]:
+        row["is_gradable"], row["skip_reason"] = False, broken
 
 
 # The booklets open a sub-section by printing its heading inside the first
@@ -612,8 +896,9 @@ def parse_sheet(ws, sheet_name, ctx):
 
     meta = {
         "row_id": find(m, "row_id"),
-        "s_no": find(m, "s_no", "q.no", "q.no.", "q_no", "q.no. / प्र.सं."),
-        "part": find(m, "part"),
+        "s_no": find(m, "s_no", "q.no", "q.no.", "q_no", "q.no. / प्र.सं.", "q no."),
+        # The GS booklets name the chapter instead; only they have the column.
+        "part": find(m, "part", "chapter"),
         "section_label": find(m, "section", "section / अनुभाग"),
         "subject_raw": find(m, "subject"),
         "language_raw": find(m, "language"),
@@ -733,11 +1018,13 @@ def process_file(path, folder, exam_id, paper, stream):
             print(f"    !! {name} / {sheet_name}: {e}", file=sys.stderr)
     wb.close()
     for r in rows:
-        part = index_part(r)
+        part = index_part(r) or gs_part(r)
         if part:
             r["part"] = part
         if folder == "economics":
             tidy_economics(r)
+        if folder == "gs":
+            tidy_gs(r)
     return rows
 
 

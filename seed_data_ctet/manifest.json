@@ -1348,147 +1348,139 @@
       "file": "gs.json",
       "files": [
         {
-          "file": "Adhunik_Bharat_Question_Bank.xlsx",
-          "rows": 753,
-          "gradable": 690,
+          "file": "Adhunik_Bharat_Ka_Itihas_Question_Bank.xlsx",
+          "rows": 756,
+          "gradable": 692,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Ancient_History_Questions.xlsx",
+          "file": "Ancient_History_MCQs.xlsx",
           "rows": 507,
-          "gradable": 501,
+          "gradable": 499,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Bharat_ka_Bhugol_Questions.xlsx",
-          "rows": 644,
-          "gradable": 635,
+          "file": "BHARTIYA_KRISHI_VANIJYA_AUR_VYAPAR_Questions.xlsx",
+          "rows": 112,
+          "gradable": 111,
           "schemas": [
-            "A"
+            "G"
+          ],
+          "duplicate_of_another_file": false,
+          "known_bad_ocr": false
+        },
+        {
+          "file": "Bharat ka Madhyakalin Itihas MCQs.xlsx",
+          "rows": 414,
+          "gradable": 385,
+          "schemas": [
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
           "file": "Bhartiya_Jansankhya_Questions.xlsx",
-          "rows": 97,
+          "rows": 98,
           "gradable": 0,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Bhartiya_Samvidhan_Questions.xlsx",
-          "rows": 1082,
-          "gradable": 959,
+          "file": "Computer_Internet_Terminology_MCQs.xlsx",
+          "rows": 116,
+          "gradable": 94,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Educational_Technology_Questions.xlsx",
-          "rows": 48,
-          "gradable": 48,
+          "file": "ICT_Educational_Technology_MCQs.xlsx",
+          "rows": 127,
+          "gradable": 118,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Environment_Ecology_Questions.xlsx",
-          "rows": 0,
-          "gradable": 0,
-          "schemas": [],
-          "duplicate_of_another_file": false,
-          "known_bad_ocr": true
-        },
-        {
-          "file": "ICT_Questions_Extracted.xlsx",
-          "rows": 142,
-          "gradable": 142,
+          "file": "Indian_Economy_MCQs.xlsx",
+          "rows": 989,
+          "gradable": 942,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Indian_Economy_Questions.xlsx",
-          "rows": 348,
-          "gradable": 325,
+          "file": "Indian_Polity_MCQs.xlsx",
+          "rows": 1089,
+          "gradable": 1041,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Krishi_Vanijya_Vyapar_Questions.xlsx",
-          "rows": 112,
-          "gradable": 111,
+          "file": "Samanya_Vigyan_Prodyogiki_MCQs.xlsx",
+          "rows": 1114,
+          "gradable": 1007,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Medieval_History_Questions.xlsx",
-          "rows": 442,
-          "gradable": 340,
+          "file": "UPPSC_Environment_Ecology_MCQs.xlsx",
+          "rows": 562,
+          "gradable": 541,
           "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "Samanya_Vighyan_Questions.xlsx",
-          "rows": 1077,
-          "gradable": 1015,
+          "file": "UPPSC_Indian_Geography_MCQs.xlsx",
+          "rows": 645,
+          "gradable": 622,
           "schemas": [
-            "A"
-          ],
-          "duplicate_of_another_file": false,
-          "known_bad_ocr": true
-        },
-        {
-          "file": "UP_Samanya_Gyan_Questions (1).xlsx",
-          "rows": 205,
-          "gradable": 197,
-          "schemas": [
-            "A"
+            "G"
           ],
           "duplicate_of_another_file": false,
           "known_bad_ocr": false
         },
         {
-          "file": "UP_Samanya_Gyan_Questions.xlsx",
-          "rows": 205,
+          "file": "UP_GK_Questions.xlsx",
+          "rows": 208,
           "gradable": 201,
           "schemas": [
-            "A"
+            "G"
           ],
-          "duplicate_of_another_file": true,
+          "duplicate_of_another_file": false,
           "known_bad_ocr": false
         }
       ],
-      "rows": 5662,
-      "gradable": 5164,
-      "unique_questions": 5432
+      "rows": 6737,
+      "gradable": 6253,
+      "unique_questions": 6538
     },
     {
       "folder": "sanskrit",
@@ -1916,8 +1908,8 @@
     }
   ],
   "totals": {
-    "rows": 35024,
-    "gradable": 33600,
-    "files": 182
+    "rows": 36099,
+    "gradable": 34689,
+    "files": 181
   }
 }
