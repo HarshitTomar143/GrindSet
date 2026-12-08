@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { recordSubmission } from "@/lib/submissions";
+import { recordSubmission, getPaperRank } from "@/lib/submissions";
+import { rankedPaper } from "@/lib/banks";
 import { getAccount } from "@/lib/auth";
 import { LIMITS, rateLimit, clientIp, tooManyResponse } from "@/lib/rate-limit";
 
@@ -40,7 +41,19 @@ export async function POST(request) {
       answers: body.answers,
       userId: account?.id || null,
     });
-    return NextResponse.json({ id });
+
+    // Rank among everyone who sat this paper, for banks that show one. The
+    // result is already saved, so a failure here only leaves the rank out.
+    let rank = null;
+    const paper = rankedPaper(body.groupId, body.sectionId);
+    if (paper) {
+      try {
+        rank = await getPaperRank(id, paper.marking);
+      } catch (e) {
+        console.error("rank failed", e);
+      }
+    }
+    return NextResponse.json({ id, rank });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

@@ -84,6 +84,8 @@ export default function QuizRunner({ questions, meta, submitMeta, mockNum, accou
   const [nameInput, setNameInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [saveState, setSaveState] = useState("idle");
+  // { rank, outOf } among everyone who sat this paper, sent back with the save.
+  const [rank, setRank] = useState(null);
 
   const [mode, setMode] = useState("exam"); // exam | practice
   // Question language (both | en | hi): starts from the site language.
@@ -578,6 +580,10 @@ export default function QuizRunner({ questions, meta, submitMeta, mockNum, accou
         }),
       });
       setSaveState(res.ok ? "saved" : "error");
+      if (res.ok && meta.ranked) {
+        const data = await res.json().catch(() => null);
+        if (data?.rank) setRank(data.rank);
+      }
     } catch {
       setSaveState("error");
     }
@@ -885,6 +891,25 @@ export default function QuizRunner({ questions, meta, submitMeta, mockNum, accou
               <span className={`verdict-pill ${passed ? "pass" : "fail"}`}>
                 {passed ? T.qualified(passMark) : T.notQualified(pct, passMark)}
               </span>
+            </div>
+          )}
+
+          {meta.ranked && (rank || saveState === "saving") && (
+            <div className="score-rank">
+              {rank ? (
+                <>
+                  <span className="score-rank-pill">
+                    {T.rankLabel}
+                    <b>{rank.rank}</b>
+                    <span className="score-rank-of">/ {rank.outOf}</span>
+                  </span>
+                  <p className="score-rank-note">
+                    {rank.outOf === 1 ? T.rankFirst : T.rankNote(rank.outOf)}
+                  </p>
+                </>
+              ) : (
+                <span className="score-rank-pill pending">{T.rankPending}</span>
+              )}
             </div>
           )}
 
