@@ -45,6 +45,14 @@ export const metadata = {
   },
 };
 
+// Shown in the footer's "Contact us" block on every page.
+const CONTACT = {
+  address: "1/841, Vasundhara, Ghaziabad (UP)",
+  email: "shailendra.notes@gmail.com",
+  phone: "8447619466",
+  phoneTel: "+918447619466",
+};
+
 export const viewport = {
   themeColor: "#7d6fd1",
 };
@@ -107,6 +115,23 @@ export default async function RootLayout({ children }) {
               <a href="/mp-police">MP Police</a>
               <a href="/admin">{T.admin}</a>
             </div>
+            <address className="footer-contact">
+              <div className="footer-contact-title">{T.contactUs}</div>
+              <ul className="footer-contact-list">
+                <li>
+                  <span className="footer-contact-label">{T.contactAddress}:</span>{" "}
+                  {CONTACT.address}
+                </li>
+                <li>
+                  <span className="footer-contact-label">{T.contactEmail}:</span>{" "}
+                  <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+                </li>
+                <li>
+                  <span className="footer-contact-label">{T.contactPhone}:</span>{" "}
+                  <a href={`tel:${CONTACT.phoneTel}`}>{CONTACT.phone}</a>
+                </li>
+              </ul>
+            </address>
           </div>
         </footer>
         <ServiceWorkerRegister />

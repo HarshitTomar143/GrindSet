@@ -1069,6 +1069,21 @@ a { color: inherit; text-decoration: none; }
 .footer-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
 .footer-links a { text-decoration: underline; }
 .footer-links a:hover { color: var(--accent-strong); }
+.footer-contact {
+  font-style: normal;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.footer-contact-title { font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.footer-contact-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px;
+}
+.footer-contact-list li { overflow-wrap: anywhere; }
+.footer-contact-label { color: var(--ink-2); }
+.footer-contact a { text-decoration: underline; }
+.footer-contact a:hover { color: var(--accent-strong); }
 
 /* The disclaimer reads as a footnote now, not as a warning banner sitting
    above the thing the reader came for. */
